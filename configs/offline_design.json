@@ -1,0 +1,68 @@
+{
+  "study_id": "paper-consolidation-offline-synthesis-20261128",
+  "status": "CPU_ONLY_DESIGN_SPECIFIED_BEFORE_NEW_SIMULATIONS",
+  "budget_CNY": 0,
+  "model_calls": 0,
+  "new_confirmatory_empirical_claim": false,
+  "null_seed": 2026112802,
+  "replicates_per_cell": 50000,
+  "K": [
+    1,
+    2,
+    3,
+    5,
+    10
+  ],
+  "rho": [
+    0.0,
+    0.5,
+    0.85,
+    0.95
+  ],
+  "discordance": [
+    0.01,
+    0.02,
+    0.05,
+    0.22
+  ],
+  "null_gains": [
+    0.0,
+    -0.005
+  ],
+  "beneficial_gain_rule": "min(d/2, 0.05)",
+  "parent_accuracy": 0.5,
+  "selection_law": "Each row copies a common four-category parent-child pair with probability rho; otherwise candidate pairs are independent. Categories 00,01,10,11 have probabilities [0.5-(d+Delta)/2,(d+Delta)/2,(d-Delta)/2,0.5-(d-Delta)/2]. Rows independent; each potential child fixed before S. Parent binary correlation equals rho exactly.",
+  "simulation_order": "product(delta_role=[null,near_null,beneficial],d,K,rho); SeedSequence(2026112802).spawn(240)",
+  "selection": "argmax parent S256 correctness, lowest index breaks ties",
+  "fresh_pairs": 167,
+  "hybrid_fresh_pairs": 39,
+  "certificate_order": "Exchangeable uniform row order conditional on realized category counts; independent random ordering per policy. Exact prefix sampling via hypergeometric binary search.",
+  "phase_discordance": 0.22,
+  "phase_gain_grid": "0 to 0.15 by 0.001",
+  "phase_drag_grid": "0 to 0.04 by 0.0005",
+  "budget_curve": "256 to 512 by 2",
+  "theory_curve_scenarios": [
+    [
+      0.05,
+      0.01
+    ],
+    [
+      0.1,
+      0.01
+    ],
+    [
+      0.1,
+      0.03
+    ]
+  ],
+  "empirical_budget_sweep": [
+    256,
+    300,
+    334,
+    400,
+    512
+  ],
+  "fresh_calibration": "Largest cutoff on 0.0001 grid in [0.05,0.10] certified by depth-3 exact dyadic Bernstein bounds; preserve historical 0.057 at n=167. No optimality claim.",
+  "source_modification": "Forbidden; all new outputs stay in this directory",
+  "claim_rule": "Verify handoff expectations; report contradictions. Exact iid-binomial phase model is a mean-shift surrogate for selected heterogeneous empirical cohorts. No merged confirmatory p-value."
+}

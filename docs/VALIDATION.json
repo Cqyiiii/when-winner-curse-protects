@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "release": "0.1.0",
+  "scope": "Offline reproduction and release validation; no new LLM runs",
+  "new_model_calls": 0,
+  "tests": 5,
+  "empirical_checks": {
+    "cohorts": 112,
+    "policy_decisions": 2192,
+    "certificate_actions_and_costs": 912,
+    "contrasts": 20
+  },
+  "theory_checks": {
+    "power_map_256": {
+      "cells": 12231,
+      "max_absolute_error": 0.0
+    },
+    "power_map_334": {
+      "cells": 12231,
+      "max_absolute_error": 0.0
+    },
+    "256_HybridCertified_0.0": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "256_HybridCertified_-0.005": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "256_NaiveReuse_Z05_0.0": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "256_NaiveReuse_Z05_-0.005": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "256_NaiveReuse_Mean_0.0": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "256_NaiveReuse_Mean_-0.005": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "295_HybridCertified_0.0": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "295_HybridCertified_-0.005": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "295_NaiveReuse_Z05_0.0": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "295_NaiveReuse_Z05_-0.005": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "295_NaiveReuse_Mean_0.0": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    },
+    "295_NaiveReuse_Mean_-0.005": {
+      "points": 1581,
+      "max_absolute_error": 0.0
+    }
+  },
+  "figures": 20,
+  "figure_series_match_final_manuscript": true,
+  "secret_and_local_path_scan": "PASS",
+  "environment": {
+    "python": "3.11.13",
+    "numpy": "1.26.4",
+    "scipy": "1.16.0",
+    "matplotlib": "3.10.0"
+  },
+  "limitations": [
+    "First release reproduces statistical analysis and figures, not all original model training.",
+    "Full 12-million-replicate Monte Carlo rerun was not executed during cleanup.",
+    "Cohort t inference is approximate; no superiority over calibrated Fresh is established in either prospective study."
+  ]
+}

@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+*.log
+*.aux
+results/*
+!results/.gitkeep
+.venv/
+node_modules/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.pem
+*.key
