@@ -29,7 +29,7 @@ function updateAudit(){
   if(inputs.some(x=>x.value===''||!x.checkValidity())){$('audit-decision').textContent='Enter valid whole counts';$('audit-decision').parentElement.dataset.verdict='pending';$('audit-explanation').textContent='Use 0–256 for unread cached items and 0–80 for the other counts.';$('p-min').textContent='—';$('p-max').textContent='—';$('p-range').style.width='0';$('audit-savings').textContent='';return;}
   const [b,c,u0,u1,f]=inputs.map(x=>+x.value),pmin=exactTail(b+u0+f,c),pmax=exactTail(b,c+u1+f),remaining=u0+u1+2*f;
   const verdict=pmax<=.05?'accept':pmin>.05?'reject':'pending';
-  $('audit-decision').textContent={accept:'Deploy the child',reject:'Retain the parent',pending:'Keep evaluating'}[verdict];
+  $('audit-decision').textContent={accept:'Deploy the child',reject:'Retain is inevitable',pending:'Keep evaluating'}[verdict];
   $('audit-decision').parentElement.dataset.verdict=verdict;
   $('p-min').textContent=fmtP(pmin);$('p-max').textContent=fmtP(pmax);
   $('p-range').style.left=pmin*100+'%';$('p-range').style.width=Math.max(0,pmax-pmin)*100+'%';
@@ -104,7 +104,7 @@ function updateContrast(){
 $('study').addEventListener('change',updateResults);$('comparator').addEventListener('change',updateContrast);updateResults();
 const historical=D.evidence.historical;
 $('historical-gain').textContent=sign(historical.gain)+' pp';
-$('historical-reading').innerHTML=`Across <b>${historical.n} historical inflection cohorts</b>, Hybrid accepts <b>${historical.hybrid_accepted}/${historical.n} (${(100*historical.hybrid_accepted/historical.n).toFixed(1)}%)</b> updates versus Fresh-U’s <b>${historical.fresh_accepted}/${historical.n} (${(100*historical.fresh_accepted/historical.n).toFixed(1)}%)</b>, improving accuracy by <b>${sign(historical.gain)} pp</b> (ordinary cohort 95% interval [${historical.ci.map(x=>x.toFixed(2)).join(', ')}] pp).`;
+$('historical-reading').innerHTML=`Over calibrated Fresh across <b>${historical.n} historical inflection cohorts</b> (<b>${(100*historical.hybrid_accepted/historical.n).toFixed(1)}% vs. ${(100*historical.fresh_accepted/historical.n).toFixed(1)}%</b> acceptance; 95% cohort interval <b>[${historical.ci.map(x=>x.toFixed(2)).join(', ')}] pp</b>).`;
 const bound=(policy,n)=>D.evidence.null_bounds.find(row=>row.policy===policy&&row.n===n).upper.toFixed(2)+'%';
 $('null-table').innerHTML=`<tr><th scope="row">Exact McNemar</th><td>${bound('HybridCertified',256)} / ${bound('HybridCertified',295)}</td><td>0%</td></tr><tr><th scope="row">Naive-Z</th><td>${bound('NaiveReuse_Z05',256)} / ${bound('NaiveReuse_Z05',295)}</td><td>12.50%</td></tr><tr><th scope="row">Naive-Mean</th><td>${D.evidence.naive_mean_null_grid_range.map(x=>x.toFixed(1)+'%').join('–')}<small class="cell-note">range across grid</small></td><td>50.00%</td></tr>`;
 $('savings-table').innerHTML=D.evidence.bank_savings.map(r=>`<tr><th scope="row">${r.label}<small class="cell-note">${r.n} cohorts</small></th><td><strong>${r.hybrid.toFixed(1)}</strong></td><td>${r.fresh.toFixed(1)}</td><td><strong>${r.skipped_percent.toFixed(1)}%</strong></td><td>${r.ratio.toFixed(2)}×</td></tr>`).join('');
