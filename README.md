@@ -1,122 +1,219 @@
+<div align="center">
+
+<img src="website/assets/mark.svg" width="52" height="52" alt="HybridCertified">
+
 # When the Winner’s Curse Protects
 
-**Exact Update Audits After LLM Model Selection**  
-Qianyi Chen and Bo Li · Tsinghua University
+### Exact Update Audits After LLM Model Selection
 
-[Project page](https://cqyiiii.github.io/winner-curse/) · [Paper PDF](https://cqyiiii.github.io/winner-curse/paper.pdf)
+**Qianyi Chen · Bo Li**
 
-This first code release contains the exact audit methods, deterministic statistical
-reproduction from released correctness arrays, the final manuscript figure code,
-the frozen synthetic simulator, and the complete project-page source.
+School of Economics and Management, Tsinghua University
 
-## Quick start
+**[Paper PDF](https://cqyiiii.github.io/winner-curse/paper.pdf)** &nbsp; · &nbsp;
+**[Project Page](https://cqyiiii.github.io/winner-curse/)** &nbsp; · &nbsp;
+**[Reproduction Guide](docs/REPRODUCTION.md)** &nbsp; · &nbsp;
+**[Citation](#citation)**
 
-Python 3.11 is recommended. On the originating machine, use the Conda `ml` environment.
+Research code · Released evaluation arrays · Offline CPU reproduction
+
+</div>
+
+<br>
+
+<a href="https://cqyiiii.github.io/winner-curse/#idea">
+  <img src="docs/assets/audit-overview.svg" width="100%" alt="At a budget of 334 new evaluations, a fresh audit gets 167 pairs. HybridCertified combines 256 cached parent scores with 39 fresh pairs for 295 paired comparisons. Completion certificates preserve the fixed-endpoint decision.">
+</a>
+
+## The idea
+
+Selecting the best LLM checkpoint makes its validation score optimistic. In a
+child-minus-parent update audit, that optimism enters with a minus sign.
+**HybridCertified** uses this asymmetry to reuse cached parent evaluations while
+controlling false upgrades under the paper’s assumptions.
+
+| Reuse the evidence | Certify the update | Stop when the decision is fixed |
+| :--- | :--- | :--- |
+| Score only the child on cached items; spend the remaining budget on fresh pairs. | Apply an exact one-sided McNemar gate, with finite-sample validity conditional on the selected winner. | Skip unread evaluations only when every possible completion gives the same endpoint action. |
+
+The guarantee requires iid evaluation rows, maximum-score selection with a fixed
+tie rule, preassigned potential children, and independent fresh rows from the
+same law. Candidate dependence **within each item** may be arbitrary.
+
+## Evidence at a glance
+
+The paper covers **224 LLM cohorts**: 112 historical cohorts and 112 prospective
+cohorts across two model families and two task domains. This release includes
+the correctness arrays for both prospective studies.
+
+| Prospective study | Cohorts | New-evaluation budget | Hybrid gain over retaining the parent | Hybrid minus calibrated Fresh |
+| :--- | ---: | ---: | ---: | ---: |
+| SIGMORPHON-Mixed | 64 | 334 | +4.51 pp | −0.22 pp [−0.72, +0.27] |
+| Banking77-Mixed | 48 | 256 | +5.37 pp | +0.23 pp [−0.90, +1.36] |
+
+Differences are in accuracy percentage points; brackets are approximate 95%
+cohort t intervals. The comparator is `FreshUnconditional`, calibrated for iid
+fresh pairs. See the [interactive evidence](https://cqyiiii.github.io/winner-curse/#evidence)
+for recipe groups, alternative policies, and the original Holm-adjusted tests.
+
+> **What the prospective results establish.** HybridCertified improves over
+> retaining the parent in both studies. Neither study establishes superiority
+> over the calibrated fresh audit, and nonsignificance does not establish
+> equivalence. Completion savings are virtual audit-query savings, not measured
+> training-cost or wall-clock reductions.
+
+<details>
+<summary><strong>View the prospective figure panels</strong></summary>
+
+<br>
+
+<table>
+  <tr>
+    <td width="50%" align="center"><strong>SIGMORPHON · deployment gain</strong></td>
+    <td width="50%" align="center"><strong>Banking77 · update acceptance</strong></td>
+  </tr>
+  <tr>
+    <td><img src="website/assets/figures/fig_inflect_net_gain.png" alt="SIGMORPHON policy deployment gains with cohort intervals"></td>
+    <td><img src="website/assets/figures/fig_b77_acceptance.png" alt="Banking77 policy acceptance counts by assigned update recipe"></td>
+  </tr>
+</table>
+
+All twenty manuscript panels are available in the
+[figure browser](https://cqyiiii.github.io/winner-curse/#figures), with vector PDFs
+and scope notes. G1/G2 are assigned recipe groups, not population truth labels.
+
+</details>
+
+## Reproduce the results
+
+**Python 3.11 · NumPy · SciPy · Matplotlib.** The default workflow runs offline
+on a CPU. Model weights, API keys, and training infrastructure are unnecessary.
 
 ```sh
+git clone https://github.com/Cqyiiii/when-winner-curse-protects.git
+cd when-winner-curse-protects
+
 conda run -n ml python -m pip install -r requirements.txt
-conda run -n ml python -m unittest discover -s tests -v
 conda run -n ml python scripts/reproduce_results.py
 conda run -n ml python scripts/reproduce_theory.py
+conda run -n ml python -m unittest discover -s tests -v
 ```
 
-The default workflow is offline and CPU-only. It does not download model weights,
-train a model, request API credentials, or make model calls. Results are written
-to `results/`, including a standalone `reproduction.html`, full JSON, and a CSV.
+If the `ml` environment does not exist, first create it with
+`conda create -n ml python=3.11`. Any equivalent Python environment also works.
 
-The empirical replay rebuilds every stored policy action for the **64 inflection
-and 48 Banking77 prospective cohorts**, verifies exact completion actions/costs,
-and recomputes deployment gains, cohort t intervals, conditional Hoeffding
-intervals, and the original Holm families. The theory replay recomputes both
-power maps, the displayed independent-pair null curves, and two rational fresh
-calibration certificates.
+The scripts write a standalone **`results/reproduction.html`**, JSON evidence,
+and a CSV. They check reconstructed decisions and statistics against the
+reviewed manuscript evidence.
 
-## What is included
+| Validated in this release | Coverage |
+| :--- | :--- |
+| Policy replay | 112 cohorts · 2,192 policy decisions |
+| Completion certificates | 912 audit actions and query costs |
+| Statistical inference | 20 contrasts, including original Holm families |
+| Exact theory | 24,462 power-map cells · 18,972 null-curve points |
+| Fresh calibration | 2 rational certificates |
+| Figure reproduction | 20 panels matched to the final manuscript |
 
-| Path | Purpose |
-| --- | --- |
-| `hybridcert.py` | Integer-exact McNemar cutoffs, endpoint audits, completion certificates, rational Bernstein calibration, iid power |
-| `cohort_statistics.py` | Paired cohort inference, stratified sensitivity, conditional intervals, Holm adjustment |
-| `scripts/reproduce_results.py` | Independent replay from the released binary arrays; comparison with reviewed manuscript facts |
-| `scripts/reproduce_theory.py` | Exact binomial-sum power and null-curve reproduction |
-| `scripts/plot_figures.py` | All twenty final manuscript panels, using native LaTeX/PGF |
-| `scripts/simulate_null.py` | Optional rerun of the frozen 240-cell correlated-candidate simulation |
-| `scripts/export_website_data.py` | Refresh project-page JSON/JavaScript/CSV from the included reviewed evidence |
-| `data/` | Released correctness arrays, reviewed numerical facts, plotting arrays, and CSV summaries |
-| `configs/` | Frozen cohort seeds/split IDs, policy specifications, model revisions, and simulation design |
-| `website/` | Static project page, local fonts/KaTeX, figures, data, and the supplied final PDF |
-| `docs/REPRODUCTION.md` | Data schema, scope, scientific boundaries, and execution notes |
-| `tests/` | Independent tail checks, exhaustive small completion cases, and atomic-pair cost checks |
+The recorded environment and checks are in [the validation receipt](docs/VALIDATION.json).
+The [reproduction guide](docs/REPRODUCTION.md) explains the data schema, estimands,
+and exactly what a successful run verifies.
 
-## Regenerate the manuscript figures
+## Repository map
+
+| Entry point | Purpose |
+| :--- | :--- |
+| [`hybridcert.py`](hybridcert.py) | Integer-exact cutoffs, completion certificates, rational calibration, and iid power |
+| [`cohort_statistics.py`](cohort_statistics.py) | Paired cohort inference, stratified sensitivity, conditional intervals, and Holm adjustment |
+| [`scripts/`](scripts/) | Empirical replay, theory reproduction, plotting, simulation, and website data export |
+| [`data/`](data/) | Released correctness arrays, reviewed numerical facts, plotting arrays, and CSV summaries |
+| [`configs/`](configs/) | Frozen seeds, split IDs, model revisions, policies, and simulation design |
+| [`tests/`](tests/) | Independent tail checks, exhaustive small completion cases, and atomic-pair cost checks |
+| [`website/`](website/) | Project-page source, local assets, twenty figure panels, and the manuscript PDF |
+
+## Further workflows
+
+<details>
+<summary><strong>Regenerate all twenty manuscript panels</strong></summary>
 
 ```sh
 conda run -n ml python scripts/plot_figures.py
 ```
 
-This requires `pdflatex` and `pdftoppm` on `PATH`, plus the TeX packages
-`type1cm`, `amsmath`, `amssymb`, and `contour`. It writes vector PDFs, 300-DPI PNG
-previews, captions, and a numerical manifest to `results/figures/`.
-The already reviewed figures are included in `website/assets/figures/`.
+Requires `pdflatex` and `pdftoppm` on `PATH`, plus the TeX packages `type1cm`,
+`amsmath`, `amssymb`, and `contour`. Outputs include vector PDFs, 300-DPI PNGs,
+captions, and a numerical manifest in `results/figures/`.
 
-## Optional synthetic rerun
+The reviewed figure files are already included in `website/assets/figures/`.
+
+</details>
+
+<details>
+<summary><strong>Rerun the frozen synthetic simulation</strong></summary>
 
 ```sh
-# One original cell, using its frozen seed and 50,000 replicates:
+# One original cell: its frozen seed and 50,000 replicates.
 conda run -n ml python scripts/simulate_null.py 0
 
-# All 240 cells, 12,000,000 replicates; deliberately not part of quick start:
+# Full frozen grid: 240 cells, 12,000,000 replicates.
 conda run -n ml python scripts/simulate_null.py all
 ```
 
-Completed cells are reused from `results/null_replay/`. The archived 240-cell
-aggregates are already included, so figure regeneration needs no new simulations.
-For byte-level Monte Carlo reproduction, use the original NumPy 1.26.4 and SciPy
-1.16.0 environment. Analytical results do not depend on Monte Carlo random draws.
+Completed cells are reused from `results/null_replay/`. The archived aggregate
+results are included, so plotting requires no new simulations. To reproduce the
+original Monte Carlo draws, use NumPy 1.26.4 and SciPy 1.16.0. The full simulation
+was not rerun as part of the code-release validation.
 
-## Project page
+</details>
 
-Open `website/index.html` directly, or run:
+<details>
+<summary><strong>Preview or update the project page</strong></summary>
+
+Open `website/index.html` directly, or serve it locally:
 
 ```sh
 conda run -n ml python -m http.server 8000 --directory website
 ```
 
-The public copy is served at `cqyiiii.github.io/winner-curse/` from the personal
-homepage repository.
-To regenerate its numerical data, run `conda run -n ml python scripts/export_website_data.py`.
+Refresh its numerical data from the included evidence with:
 
-## Scope and interpretation
+```sh
+conda run -n ml python scripts/export_website_data.py
+```
 
-- **This release reproduces the statistical analysis and figures.** It does not
-  bundle model weights, raw benchmark text, generated responses, or a turnkey
-  retraining pipeline for all 224 historical/prospective LLM cohorts. The frozen
-  design and released score arrays are included; new model-generation runs need
-  separate execution resources and the original task preparation.
-- Selected-winner validity requires iid binary rows, maximum-score selection,
-  a fixed tie rule, preassigned potential children, and independent fresh rows
-  from the same law. Arbitrary dependence is allowed within an item, not across items.
-- The power diagram is an iid mean-shift surrogate, not the exact selected joint law.
-- Neither prospective study establishes superiority over FreshUnconditional.
-  The inflection Hybrid-minus-AlwaysUpdate contrast passes one-sided Holm-12
-  but not two-sided Holm-12. Other non-primary budgets and historical pooling
-  remain retrospective/descriptive.
-- Cohort t intervals are approximate. Observed nonpositive test gains are not
-  known population nulls. Saved calls are virtual incremental audit endpoints,
-  not measured training costs or wall-clock speedups.
+The public page is hosted at **[cqyiiii.github.io/winner-curse/](https://cqyiiii.github.io/winner-curse/)**
+from the personal-homepage repository. Its URL is independent of this code
+repository’s name.
+
+</details>
+
+## Reproduction scope
+
+This release reproduces **statistical analyses and figures from released
+evidence**. It includes frozen designs and correctness arrays, but not model
+weights, raw benchmark text, generated responses, or a turnkey retraining
+pipeline for all 224 LLM cohorts.
+
+- The power maps use an iid mean-shift surrogate, rather than the exact selected joint law.
+- Historical pooling and non-primary budget sweeps remain retrospective or descriptive.
+- The inflection contrast against AlwaysUpdate passes the one-sided Holm-12 gate but not the two-sided gate.
+- Cohort t intervals are approximate; observed nonpositive test gains are not known population nulls.
 
 ## Citation
 
 ```bibtex
 @misc{chen2026winnercurse,
-  title = {When the Winner's Curse Protects:
-           Exact Update Audits After LLM Model Selection},
+  title  = {When the Winner's Curse Protects:
+            Exact Update Audits After LLM Model Selection},
   author = {Chen, Qianyi and Li, Bo},
-  year = {2026},
-  note = {Preprint}
+  year   = {2026},
+  note   = {Preprint},
+  url    = {https://cqyiiii.github.io/winner-curse/}
 }
 ```
 
-No arXiv identifier was supplied for this release. Third-party font and KaTeX
-licenses are retained under `website/assets/`. A license for the research code
-has not yet been selected; repository visibility does not grant reuse rights.
+An arXiv identifier will be added when available. Machine-readable citation
+metadata is provided in [`CITATION.cff`](CITATION.cff).
+
+<sub>Third-party font and KaTeX licenses are retained under <code>website/assets/</code>.
+A license for the research code has not yet been selected.</sub>

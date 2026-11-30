@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="530" viewBox="0 0 1200 530" fill="none">
+  <title>More paired evidence from the same evaluation budget</title>
+  <desc>With 256 cached parent scores and 334 new model evaluations, a fresh audit uses 167 pairs. HybridCertified uses 256 reused plus 39 fresh pairs, totaling 295. Exact completion certificates preserve the fixed-endpoint decision.</desc>
+  <rect x="1" y="1" width="1198" height="528" rx="18" fill="#FAFCFB" stroke="#DCE5E1" stroke-width="2"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">
+    <text x="44" y="47" fill="#306357" font-size="15" font-weight="700" letter-spacing="2">HYBRIDCERTIFIED</text>
+    <text x="44" y="89" fill="#20352F" font-size="31" font-weight="650">More paired evidence. The same evaluation budget.</text>
+    <text x="44" y="119" fill="#536B63" font-size="18">A selected parent, its preassigned child, and 256 cached parent scores.</text>
+    <rect x="44" y="155" width="532" height="240" rx="12" fill="#FFFFFF" stroke="#D6E0DC" stroke-width="1.5"/>
+    <text x="72" y="190" fill="#65766F" font-size="15" font-weight="700" letter-spacing="1.5">FRESH AUDIT</text>
+    <text x="72" y="257" fill="#34483F" font-size="59" font-weight="650">167</text>
+    <text x="186" y="257" fill="#536B63" font-size="23">paired comparisons</text>
+    <text x="72" y="296" fill="#435B52" font-size="19">Score both models on every new item.</text>
+    <line x1="72" y1="318" x2="548" y2="318" stroke="#DCE5E1"/>
+    <text x="72" y="351" fill="#536B63" font-size="18">334 calls ÷ 2 evaluations per pair</text>
+    <text x="72" y="376" fill="#536B63" font-size="16">Parent + child evaluated from scratch</text>
+    <rect x="600" y="155" width="556" height="240" rx="12" fill="#EDF7F2" stroke="#AACFC0" stroke-width="1.5"/>
+    <rect x="600" y="178" width="4" height="190" rx="2" fill="#256552"/>
+    <text x="630" y="190" fill="#256552" font-size="15" font-weight="700" letter-spacing="1.5">HYBRIDCERTIFIED</text>
+    <text x="630" y="257" fill="#18533F" font-size="59" font-weight="650">295</text>
+    <text x="745" y="257" fill="#306357" font-size="23">paired comparisons</text>
+    <text x="630" y="296" fill="#306357" font-size="19">Reuse the parent scores. Evaluate the child.</text>
+    <line x1="630" y1="318" x2="1126" y2="318" stroke="#C2DDD1"/>
+    <text x="630" y="351" fill="#306357" font-size="18">256 reused pairs + 39 fresh pairs</text>
+    <text x="630" y="376" fill="#306357" font-size="16">256 child-only calls + 78 fresh-pair calls = 334</text>
+    <rect x="44" y="421" width="1112" height="72" rx="10" fill="#244C3E"/>
+    <circle cx="78" cy="457" r="15" stroke="#A8D1BE" stroke-width="1.5"/>
+    <path d="m71 457 5 5 10-11" stroke="#DFF1E7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="106" y="451" fill="#FFFFFF" font-size="19" font-weight="650">Stop only when the endpoint action is inevitable.</text>
+    <text x="106" y="477" fill="#CCE2D7" font-size="17">Exact completion certificates preserve the decision on every full stream.</text>
+    <line x1="934" y1="438" x2="934" y2="476" stroke="#628776"/>
+    <text x="1045" y="454" text-anchor="middle" fill="#FFFFFF" font-size="24" font-weight="650">1.77×</text>
+    <text x="1045" y="477" text-anchor="middle" fill="#CCE2D7" font-size="15">as many pairs</text>
+  </g>
+</svg>
