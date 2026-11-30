@@ -43,21 +43,57 @@ The paper covers **224 LLM cohorts**: 112 historical cohorts and 112 prospective
 cohorts across two model families and two task domains. This release includes
 the correctness arrays for both prospective studies.
 
+**Historical, power-limited updates.** Across 112 historical inflection cohorts,
+HybridCertified improves deployment accuracy over calibrated Fresh by
+**+1.03 pp** (95% cohort interval **[0.31, 1.75] pp**), accepting **99/112 updates
+(88.4%)** versus **86/112 (76.8%)**. Here the sample-size dividend outweighs
+selection drag. This comparison is **retrospective**; historical token caps and
+recovery constraints differ from the prospective acquisition protocols. The
+[interactive Power map](https://cqyiiii.github.io/winner-curse/#power) explores
+the complementary trade-off between more pairs and conservative drag.
+
+**Prospective, mixed-regime updates.** Two outcome-blinded studies combine
+beneficial, forgetting, and overfitting recipes. Their primary-budget results are:
+
 | Prospective study | Cohorts | New-evaluation budget | Hybrid gain over retaining the parent | Hybrid minus calibrated Fresh |
 | :--- | ---: | ---: | ---: | ---: |
 | SIGMORPHON-Mixed | 64 | 334 | +4.51 pp | −0.22 pp [−0.72, +0.27] |
 | Banking77-Mixed | 48 | 256 | +5.37 pp | +0.23 pp [−0.90, +1.36] |
 
 Differences are in accuracy percentage points; brackets are approximate 95%
-cohort t intervals. The comparator is `FreshUnconditional`, calibrated for iid
-fresh pairs. See the [interactive evidence](https://cqyiiii.github.io/winner-curse/#evidence)
-for recipe groups, alternative policies, and the original Holm-adjusted tests.
+cohort t intervals, without multiplicity adjustment. Calibrated Fresh denotes
+`FreshUnconditional`, calibrated for iid fresh pairs. Hybrid also improves over
+AlwaysUpdate by **+1.92 pp** in SIGMORPHON-Mixed and **+16.80 pp** in Banking77-Mixed.
+The inflection contrast against AlwaysUpdate passes the prespecified one-sided
+Holm-12 gate, but not the two-sided gate. See the
+[interactive evidence](https://cqyiiii.github.io/winner-curse/#evidence) for
+recipe groups, alternative policies, and the original Holm-adjusted tests.
 
-> **What the prospective results establish.** HybridCertified improves over
-> retaining the parent in both studies. Neither study establishes superiority
-> over the calibrated fresh audit, and nonsignificance does not establish
-> equivalence. Completion savings are virtual audit-query savings, not measured
-> training-cost or wall-clock reductions.
+> **When extra pairs have less room to help.** Beneficial updates gain about
+> +10–12 pp, and calibrated Fresh already accepts 87.5% of G1 updates in each
+> primary prospective study. Hybrid's observed accuracy is close to Fresh's,
+> while completion certificates still save more queries. Neither prospective
+> study establishes accuracy superiority over calibrated Fresh;
+> nonsignificance does not establish equivalence.
+
+**Query savings: what the headline measures.** Completion certificates preserve
+each policy's fixed-endpoint decisions while skipping unread evaluations.
+One query means one model scored on one item.
+
+| Prospective study | Budget | Hybrid mean calls saved | Fresh mean calls saved | Saved-call ratio |
+| :--- | ---: | ---: | ---: | ---: |
+| SIGMORPHON-Mixed | 334 | 45.5 | 25.6 | 1.77× |
+| Banking77-Mixed | 256 | 96.1 | 48.2 | 2.00× |
+
+The **1.77–2.00×** headline is the ratio of **mean calls saved** by Hybrid to
+those saved by calibrated Fresh, computed before rounding. It is not a ratio of
+total costs: Banking77's 2.00× saved-call ratio corresponds to **23.1% fewer
+remaining audit calls** relative to completion-enabled Fresh. The **71.4%**
+headline is **mean savings as a share of the full budget for Banking77 G2b at
+B = 256**, a degrading-update recipe group, not the average across all cohorts.
+All savings are **virtual replays of frozen query orders**, not measured
+training-cost or wall-clock reductions. See the
+[evidence scope](https://cqyiiii.github.io/winner-curse/#scope) for details.
 
 <details>
 <summary><strong>View the prospective figure panels</strong></summary>
@@ -193,7 +229,6 @@ pipeline for all 224 LLM cohorts.
 
 - The power maps use an iid mean-shift surrogate, rather than the exact selected joint law.
 - Historical pooling and non-primary budget sweeps remain retrospective or descriptive.
-- The inflection contrast against AlwaysUpdate passes the one-sided Holm-12 gate but not the two-sided gate.
 - Cohort t intervals are approximate; observed nonpositive test gains are not known population nulls.
 
 ## Citation
