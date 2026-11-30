@@ -83,7 +83,7 @@ conda run -n ml python -m http.server 8000 --directory website
 ```
 
 The public copy is served at `cqyiiii.github.io/winner-curse/` from the personal
-homepage repository. 
+homepage repository.
 To regenerate its numerical data, run `conda run -n ml python scripts/export_website_data.py`.
 
 ## Scope and interpretation
