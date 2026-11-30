@@ -43,35 +43,71 @@ document.querySelectorAll('[data-audit]').forEach(button=>button.addEventListene
   auditIds.forEach((id,i)=>$(id).value=vals[i]);document.querySelectorAll('[data-audit]').forEach(b=>b.setAttribute('aria-pressed',b===button));updateAudit();
 }));updateAudit();
 
+const tiers=[['certified','Certified 5% finite-sample audits'],['heuristic','Uncertified reuse heuristics · no 5% guarantee · full budget'],['baseline','No-audit baselines']];
+const studyLabels={bank256:'Banking77 · 48 cohorts · B = 256',mixed:'SIGMORPHON · 64 cohorts · B = 334',qwen:'Qwen3-8B subgroup · 40',mistral:'Mistral-7B subgroup · 24',bank334:'Banking77 · secondary B = 334'};
+$('study-buttons').innerHTML=Object.entries(studyLabels).map(([key,label])=>`<button type="button" data-study="${key}" aria-pressed="${key==='bank256'}">${label}</button>`).join('');
+$('comparator-buttons').innerHTML=['AlwaysUpdate','FreshUnconditional','FreshExact','NoUpdate'].map(key=>`<button type="button" data-comparator="${key}" aria-pressed="${key==='AlwaysUpdate'}">${key}</button>`).join('');
+document.querySelectorAll('[data-study]').forEach(button=>button.addEventListener('click',()=>{$('study').value=button.dataset.study;updateResults();}));
+document.querySelectorAll('[data-comparator]').forEach(button=>button.addEventListener('click',()=>{$('comparator').value=button.dataset.comparator;updateContrast();}));
+
 function resultChart(s){
-  const mobile=window.innerWidth<620,W=mobile?Math.max(288,window.innerWidth-32):940,H=380,L=mobile?112:160,R=mobile?49:70,T=30,B=38;
+  const mobile=window.innerWidth<620,W=mobile?Math.max(288,window.innerWidth-32):940,H=465,L=mobile?112:160,R=mobile?49:70,B=38;
   const low=Math.min(0,...s.policies.map(p=>p.ci[0])),high=Math.max(...s.policies.map(p=>p.ci[1]));
   const lo=Math.floor((low-1)/2)*2,hi=Math.ceil((high+1)/2)*2,x=v=>L+(v-lo)/(hi-lo)*(W-L-R);
-  const ticks=mobile?3:5,step=(H-T-B)/s.policies.length;
-  let content=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="${mobile?0:L}" y="15" font-size="${mobile?14:16}" fill="#52656a">${mobile?'Gain':'Deployment gain'} over NoUpdate (pp)</text>`;
-  for(let i=0;i<=ticks;i++){const v=lo+(hi-lo)*i/ticks;content+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H-B}" stroke="#e4ebe7"/><text x="${x(v)}" y="${H-12}" text-anchor="middle" font-size="14" fill="#52656a">${v.toFixed(1)}</text>`;}
-  content+=`<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H-B}" stroke="#8c9d96" stroke-dasharray="3 3"/>`;
+  let content=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="0" y="17" font-size="${mobile?14:16}" fill="#52656a">Deployment gain over NoUpdate (pp)</text>`;
+  content+=`<rect x="0" y="32" width="${W}" height="163" rx="4" fill="#f0f7f5"/>`;
+  const ticks=mobile?3:5;
+  for(let i=0;i<=ticks;i++){const v=lo+(hi-lo)*i/ticks;content+=`<line x1="${x(v)}" x2="${x(v)}" y1="58" y2="${H-B}" stroke="#e4ebe7"/><text x="${x(v)}" y="${H-12}" text-anchor="middle" font-size="14" fill="#52656a">${v.toFixed(1)}</text>`;}
+  content+=`<line x1="${x(0)}" x2="${x(0)}" y1="58" y2="${H-B}" stroke="#8c9d96" stroke-dasharray="3 3"/>`;
+  for(const [label,y] of [['Certified 5% audits',49],['Uncertified heuristics',223],['No-audit baselines',349]]){
+    content+=`<text x="${mobile?5:10}" y="${y}" font-size="14" font-weight="600" fill="#52656a">${label}</text>`;
+    if(y>49)content+=`<line x1="0" x2="${W}" y1="${y-21}" y2="${y-21}" stroke="#c4d2cc" stroke-dasharray="4 4"/>`;
+  }
+  const ys=[78,125,172,253,300,379,426];
   const short={HybridCertified:'Hybrid',FreshUnconditional:'Fresh-Uncond',FreshExact:'Fresh-Exact',NaiveReuse_Z05:'Naive-Z',NaiveReuse_Mean:'Naive-Mean',AlwaysUpdate:'AlwaysUpdate',NoUpdate:'NoUpdate'};
-  s.policies.forEach((p,i)=>{const y=T+step*(i+.5),color=p.color;
+  s.policies.forEach((p,i)=>{const y=ys[i],color=p.color;
     content+=`<text x="${L-12}" y="${y+5}" text-anchor="end" font-size="${mobile?14:15}" font-weight="${i===0?650:450}" fill="#203035">${short[p.key]}</text><line x1="${x(p.ci[0])}" x2="${x(p.ci[1])}" y1="${y}" y2="${y}" stroke="${color}" stroke-width="2.5"/><path d="M${x(p.ci[0])} ${y-5}v10M${x(p.ci[1])} ${y-5}v10" stroke="${color}" stroke-width="1.5"/><circle cx="${x(p.gain)}" cy="${y}" r="5.5" fill="${color}"/><text x="${W-R+(mobile?6:13)}" y="${y+5}" font-size="${mobile?14:15}" fill="${color}">${sign(p.gain)}</text>`;
   });return content+'</svg>';
 }
+function updateOracle(s){
+  const o=s.oracle;
+  $('oracle-title').textContent='How much regression protection is recovered?';
+  $('oracle-percent').textContent=(o.captured_over_always*100).toFixed(1)+'%';
+  $('oracle-description').textContent=`Hybrid captures ${(o.captured_over_always*100).toFixed(1)}% of the observed oracle’s ${o.headroom.toFixed(2)} pp headroom over AlwaysUpdate.`;
+  $('oracle-progress').value=o.captured_over_always;
+  $('oracle-numbers').innerHTML=[['AlwaysUpdate',o.always_gain],['HybridCertified',o.hybrid_gain],['Hindsight oracle',o.gain]].map(([label,value])=>`<div><span>${label}</span><strong>${sign(value)} <small>pp</small></strong></div>`).join('');
+  $('oracle-reading').textContent=`Relative to NoUpdate, Hybrid captures ${(o.captured_over_no_update*100).toFixed(1)}% of the oracle gain. Completion saves ${o.saved_ratio.toFixed(2)}× as many virtual calls as Fresh-U.`;
+}
 function updateResults(){
   const s=D.studies[$('study').value];$('study-note').textContent=s.note;
+  document.querySelectorAll('[data-study]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.study===$('study').value));
   $('result-chart').innerHTML=resultChart(s);
-  $('result-chart').setAttribute('aria-label',s.title+', deployment gains. Exact values and recipe counts appear in the following table.');
-  $('policy-table').innerHTML=s.policies.map(p=>`<tr${p.key==='HybridCertified'?' class="emphasis"':''}><td>${p.label}</td><td>${p.accuracy.toFixed(2)}%</td><td>${sign(p.gain)}</td><td>${p.g1.accepted}/${p.g1.denominator}</td><td>${p.g2.accepted}/${p.g2.denominator}</td><td>${p.saved===null?'—':p.saved.toFixed(1)}</td></tr>`).join('');
-  updateContrast();
+  $('result-chart').setAttribute('aria-label',s.title+', deployment gains grouped by guarantee. Exact values and recipe counts appear in the following table.');
+  $('policy-table').innerHTML=tiers.map(([tier,label])=>`<tr class="table-tier"><th colspan="7" scope="rowgroup">${label}</th></tr>`+s.policies.filter(p=>p.tier===tier).map(p=>{
+    const dagger=p.key==='HybridCertified'&&s.kind==='inflection'&&p.g2.accepted>0;
+    const badge=p.valid===null?'—':`<span class="valid-badge ${p.valid?'valid':'invalid'}" aria-label="${p.valid?'Certified under stated assumptions':'No finite-sample 5% guarantee'}">${p.valid?'✓':'✗'}</span>`;
+    const saved=p.saved===null?'—':p.key==='HybridCertified'?`<strong>${p.saved.toFixed(1)}</strong>`:p.saved.toFixed(1);
+    return `<tr data-policy="${p.key}"${p.key==='HybridCertified'?' class="emphasis"':''}><th scope="row">${p.label}</th><td>${badge}</td><td>${p.accuracy.toFixed(2)}%</td><td>${sign(p.gain)}</td><td>${p.g1.accepted}/${p.g1.denominator}</td><td>${p.g2.accepted}/${p.g2.denominator}${dagger?'<sup>†</sup>':''}</td><td>${saved}</td></tr>`;
+  }).join('')).join('');
+  $('g2-note').innerHTML=`${s.kind==='inflection'?'† The single accepted G2b cohort (Qwen c030) has <strong>positive</strong> independent test gain (+1.86 pp). ':''}Primary pooled diagnostics: among observed nonpositive-gain updates, Hybrid accepts <strong>0/29</strong> in inflection and <strong>0/24</strong> in Banking77; Naive-Mean accepts <strong>3/29</strong> in inflection. These post-hoc counts are not population Type-I guarantees.`;
+  updateOracle(s);updateContrast();
 }
 function updateContrast(){
   const s=D.studies[$('study').value],key=$('comparator').value,c=s.contrasts[key];
+  document.querySelectorAll('[data-comparator]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.comparator===key));
   $('contrast-gain').textContent=sign(c.gain)+' pp';$('contrast-ci').textContent=`[${sign(c.ci[0])}, ${sign(c.ci[1])}]`;
   $('contrast-p').textContent=fmtP(c.p_one)+' / '+fmtP(c.p_two);
-  let reading=c.p_one<.05?(c.p_two<.05?'The positive contrast passes both prespecified Holm-adjusted tests.':'The positive contrast passes the one-sided Holm gate, but not the two-sided gate.'):'This contrast does not pass the prespecified superiority gate.';
-  if(c.gain===0&&c.ci[0]===0&&c.ci[1]===0)reading='The policies make identical decisions in this subgroup.';
+  let reading=c.p_one<.05?(c.p_two<.05?'The positive contrast passes both prespecified Holm-adjusted tests.':'The positive contrast passes the one-sided Holm gate, but not the two-sided gate.'):'This contrast does not pass the prespecified superiority gate; this does not establish equivalence.';
+  if(c.gain===0&&c.ci[0]===0&&c.ci[1]===0)reading='The policies make identical decisions in this subgroup; this is not a population equivalence result.';
   $('contrast-reading').textContent=reading;
 }
 $('study').addEventListener('change',updateResults);$('comparator').addEventListener('change',updateContrast);updateResults();
+const historical=D.evidence.historical;
+$('historical-gain').textContent=sign(historical.gain)+' pp';
+$('historical-reading').innerHTML=`Across <b>${historical.n} historical inflection cohorts</b>, Hybrid accepts <b>${historical.hybrid_accepted}/${historical.n} (${(100*historical.hybrid_accepted/historical.n).toFixed(1)}%)</b> updates versus Fresh-U’s <b>${historical.fresh_accepted}/${historical.n} (${(100*historical.fresh_accepted/historical.n).toFixed(1)}%)</b>, improving accuracy by <b>${sign(historical.gain)} pp</b> (ordinary cohort 95% interval [${historical.ci.map(x=>x.toFixed(2)).join(', ')}] pp).`;
+const bound=(policy,n)=>D.evidence.null_bounds.find(row=>row.policy===policy&&row.n===n).upper.toFixed(2)+'%';
+$('null-table').innerHTML=`<tr><th scope="row">Exact McNemar</th><td>${bound('HybridCertified',256)} / ${bound('HybridCertified',295)}</td><td>0%</td></tr><tr><th scope="row">Naive-Z</th><td>${bound('NaiveReuse_Z05',256)} / ${bound('NaiveReuse_Z05',295)}</td><td>12.50%</td></tr><tr><th scope="row">Naive-Mean</th><td>${D.evidence.naive_mean_null_grid_range.map(x=>x.toFixed(1)+'%').join('–')}<small class="cell-note">range across grid</small></td><td>50.00%</td></tr>`;
+$('savings-table').innerHTML=D.evidence.bank_savings.map(r=>`<tr><th scope="row">${r.label}<small class="cell-note">${r.n} cohorts</small></th><td><strong>${r.hybrid.toFixed(1)}</strong></td><td>${r.fresh.toFixed(1)}</td><td><strong>${r.skipped_percent.toFixed(1)}%</strong></td><td>${r.ratio.toFixed(2)}×</td></tr>`).join('');
 
 const canvas=$('phase-canvas'),ctx=canvas.getContext('2d');
 const plot={left:74,top:30,right:1020,bottom:704};
@@ -115,7 +151,7 @@ $('figure-groups').innerHTML=groups.map((g,i)=>`<button data-group="${escapeHTML
 function showFigure(id){
   currentFigure=D.figures.find(f=>f.id===id);const f=currentFigure;
   $('figure-image').src=`assets/figures/${f.id}.png`;$('figure-image').alt=f.title+'. '+f.caption;
-  $('figure-title').textContent=f.title;$('figure-caption').textContent=f.caption;$('figure-pdf').href=`assets/figures/${f.id}.pdf`;
+  $('figure-title').textContent=(f.paper_figure?'Figure '+f.paper_figure+' · ':'')+f.title;$('figure-caption').textContent=f.caption;$('figure-pdf').href=`assets/figures/${f.id}.pdf`;
 }
 function selectGroup(group){
   document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===group));
