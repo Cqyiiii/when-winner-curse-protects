@@ -24,7 +24,9 @@ function exactTail(b,c){
 const auditIds=['repairs','regressions','unread-zero','unread-one','unread-fresh'];
 function updateAudit(){
   const inputs=auditIds.map($);
-  if(inputs.some(x=>x.value===''||!x.checkValidity())){$('audit-decision').textContent='Enter whole counts from 0 to 80';$('audit-explanation').textContent='All five counts must be valid.';$('p-min').textContent='—';$('p-max').textContent='—';$('p-range').style.width='0';$('audit-savings').textContent='';return;}
+  const degrading=document.querySelector('[data-audit="degrading"]').getAttribute('aria-pressed')==='true';
+  $('audit-example').hidden=!degrading;
+  if(inputs.some(x=>x.value===''||!x.checkValidity())){$('audit-decision').textContent='Enter valid whole counts';$('audit-decision').parentElement.dataset.verdict='pending';$('audit-explanation').textContent='Use 0–256 for unread cached items and 0–80 for the other counts.';$('p-min').textContent='—';$('p-max').textContent='—';$('p-range').style.width='0';$('audit-savings').textContent='';return;}
   const [b,c,u0,u1,f]=inputs.map(x=>+x.value),pmin=exactTail(b+u0+f,c),pmax=exactTail(b,c+u1+f),remaining=u0+u1+2*f;
   const verdict=pmax<=.05?'accept':pmin>.05?'reject':'pending';
   $('audit-decision').textContent={accept:'Deploy the child',reject:'Retain the parent',pending:'Keep evaluating'}[verdict];
@@ -33,10 +35,11 @@ function updateAudit(){
   $('p-range').style.left=pmin*100+'%';$('p-range').style.width=Math.max(0,pmax-pmin)*100+'%';
   $('audit-explanation').textContent={accept:'Even the worst admissible completion passes the fixed 5% gate.',reject:'Even the most favorable completion cannot pass the fixed 5% gate.',pending:'Both endpoint decisions remain possible. More observations are needed.'}[verdict];
   $('audit-savings').textContent=verdict==='pending'?`${remaining} new evaluations remain: ${u0+u1} child-only calls and ${f} two-call fresh pairs.`:`${remaining} remaining evaluations can be skipped with the same endpoint decision.`;
+  if(degrading)$('audit-savings').textContent=`${remaining} of 256 calls can be skipped (82.0%) with the same endpoint rejection.`;
 }
 auditIds.forEach(id=>$(id).addEventListener('input',()=>{document.querySelectorAll('[data-audit]').forEach(b=>b.setAttribute('aria-pressed','false'));updateAudit();}));
 document.querySelectorAll('[data-audit]').forEach(button=>button.addEventListener('click',()=>{
-  const vals={pending:[8,2,8,22,10],accept:[20,1,1,1,2],reject:[2,18,5,10,4]}[button.dataset.audit];
+  const vals={pending:[8,2,8,22,10],accept:[20,1,1,1,2],reject:[2,18,5,10,4],degrading:[0,46,64,146,0]}[button.dataset.audit];
   auditIds.forEach((id,i)=>$(id).value=vals[i]);document.querySelectorAll('[data-audit]').forEach(b=>b.setAttribute('aria-pressed',b===button));updateAudit();
 }));updateAudit();
 
@@ -64,8 +67,8 @@ function updateContrast(){
   const s=D.studies[$('study').value],key=$('comparator').value,c=s.contrasts[key];
   $('contrast-gain').textContent=sign(c.gain)+' pp';$('contrast-ci').textContent=`[${sign(c.ci[0])}, ${sign(c.ci[1])}]`;
   $('contrast-p').textContent=fmtP(c.p_one)+' / '+fmtP(c.p_two);
-  let reading=c.p_one<.05?(c.p_two<.05?'The positive contrast passes both prespecified Holm-adjusted tests.':'The positive contrast passes the one-sided Holm gate, but not the two-sided gate.'):'This contrast does not establish superiority. Nonsignificance is not evidence of equivalence.';
-  if(c.gain===0&&c.ci[0]===0&&c.ci[1]===0)reading='The policies make identical decisions in this subgroup. This does not establish equivalence beyond these cohorts.';
+  let reading=c.p_one<.05?(c.p_two<.05?'The positive contrast passes both prespecified Holm-adjusted tests.':'The positive contrast passes the one-sided Holm gate, but not the two-sided gate.'):'This contrast does not pass the prespecified superiority gate.';
+  if(c.gain===0&&c.ci[0]===0&&c.ci[1]===0)reading='The policies make identical decisions in this subgroup.';
   $('contrast-reading').textContent=reading;
 }
 $('study').addEventListener('change',updateResults);$('comparator').addEventListener('change',updateContrast);updateResults();
