@@ -25,12 +25,9 @@ Research code · Released evaluation arrays · Offline CPU reproduction
   <img src="docs/assets/audit-overview.svg" width="100%" alt="At a budget of 334 new evaluations, a fresh audit gets 167 pairs. HybridCertified combines 256 cached parent scores with 39 fresh pairs for 295 paired comparisons. Completion certificates preserve the fixed-endpoint decision.">
 </a>
 
-## The idea
+## In brief
 
-Selecting the best LLM checkpoint makes its validation score optimistic. In a
-child-minus-parent update audit, that optimism enters with a minus sign.
-**HybridCertified** uses this asymmetry to reuse cached parent evaluations while
-controlling false upgrades under the paper’s assumptions.
+Picking the best LLM checkpoint on a validation set inflates its score—the *winner’s curse*—so standard practice throws those evaluations away before testing a follow-up update. We prove that for upgrade certification, this bias flips into an exact finite-sample safeguard against false upgrades, letting teams reuse cached scores for up to 2× more paired comparisons and zero-distortion early stopping.
 
 | Reuse the evidence | Certify the update | Stop when the decision is fixed |
 | :--- | :--- | :--- |
