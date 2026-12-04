@@ -11,3 +11,15 @@ version: 0.1.0
 date-released: 2026-11-30
 url: "https://cqyiiii.github.io/winner-curse/"
 repository-code: "https://github.com/Cqyiiii/when-winner-curse-protects"
+preferred-citation:
+  type: article
+  title: "When the Winner's Curse Protects: Exact Update Audits After LLM Model Selection"
+  authors:
+    - family-names: Chen
+      given-names: Qianyi
+    - family-names: Li
+      given-names: Bo
+  year: 2026
+  journal: arXiv
+  doi: "10.48550/arXiv.2611.41071"
+  url: "https://arxiv.org/abs/2611.41071"

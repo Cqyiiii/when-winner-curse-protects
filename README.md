@@ -10,7 +10,9 @@
 
 School of Economics and Management, Tsinghua University
 
-**[Paper PDF](https://cqyiiii.github.io/winner-curse/paper.pdf)** &nbsp; · &nbsp;
+**[arXiv:2611.41071](https://arxiv.org/abs/2611.41071)** &nbsp; · &nbsp;
+**[PDF](https://arxiv.org/pdf/2611.41071)** &nbsp; · &nbsp;
+**[HTML](https://arxiv.org/html/2611.41071v1)** &nbsp; · &nbsp;
 **[Project Page](https://cqyiiii.github.io/winner-curse/)** &nbsp; · &nbsp;
 **[Reproduction Guide](docs/REPRODUCTION.md)** &nbsp; · &nbsp;
 **[Citation](#citation)**
@@ -235,17 +237,21 @@ pipeline for all 224 LLM cohorts.
 
 ```bibtex
 @misc{chen2026winnercurse,
-  title  = {When the Winner's Curse Protects:
-            Exact Update Audits After LLM Model Selection},
+  title = {When the Winner's Curse Protects:
+           Exact Update Audits After LLM Model Selection},
   author = {Chen, Qianyi and Li, Bo},
-  year   = {2026},
-  note   = {Preprint},
-  url    = {https://cqyiiii.github.io/winner-curse/}
+  year = {2026},
+  eprint = {2611.41071},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.AI},
+  doi = {10.48550/arXiv.2611.41071},
+  url = {https://arxiv.org/abs/2611.41071}
 }
 ```
 
-An arXiv identifier will be added when available. Machine-readable citation
-metadata is provided in [`CITATION.cff`](CITATION.cff).
+The paper is available as **arXiv:2611.41071 [cs.AI]** (v1, 30 November 2026).
+Machine-readable citations are provided in [`CITATION.cff`](CITATION.cff)
+and [`CITATION.bib`](CITATION.bib).
 
 <sub>Third-party font and KaTeX licenses are retained under <code>website/assets/</code>.
 A license for the research code has not yet been selected.</sub>

@@ -62,7 +62,8 @@ phase=dict(gain=(ph['gain']*100).tolist(),drag=(ph['drag']*100).tolist(),
            maps={str(b):(ph['map'+str(b)]*100).tolist() for b in [256,334]},discordance=.22,
            scope='Exact binomial sums for an iid mean-shift surrogate; not the exact selected joint law.')
 data=dict(title='When the Winner’s Curse Protects: Exact Update Audits After LLM Model Selection',
-    authors=['Qianyi Chen','Bo Li'],source='User-provided final manuscript and its reviewed evidence bundle',
+    authors=['Qianyi Chen','Bo Li'],source='arXiv:2611.41071v1 and its reviewed evidence bundle',
+    paper={'arxiv_id': '2611.41071', 'version': 'v1', 'submitted': '2026-11-30', 'url': 'https://arxiv.org/abs/2611.41071', 'pdf_url': 'https://arxiv.org/pdf/2611.41071', 'html_url': 'https://arxiv.org/html/2611.41071v1', 'doi': '10.48550/arXiv.2611.41071'},
     studies=studies,phase=phase,figures=figures,
     operating_points=[dict(label=r['dataset'],gain=100*r['gain']['mean'],drag=100*r['positive_selection_drag']['mean'])
                       for r in facts['audit']['groups'] if r['dataset'] in ['Morphology48','Winner64','v2 Qwen3-8B G1','v2 Mistral-7B G1','Banking77 G1']])
